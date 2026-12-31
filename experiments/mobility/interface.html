@@ -1,0 +1,150 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Needle · Review intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:#20283b;font:14px/1.55 'Segoe UI',Arial,sans-serif}header{background:#192339;color:white}header>div,main{max-width:1360px;margin:auto;padding:0 4%}header>div,.row,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row{justify-content:space-between}header>div{min-height:76px;gap:32px}.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;letter-spacing:-1px}button,input,select{font:inherit;border:1px solid #d7dce6;border-radius:8px;padding:9px 14px;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button{font-weight:600}button:hover{border-color:#6c58c8;color:#5441b0;background:#f0edff}nav button{border:0;background:none;color:#bfc7da}nav button.active{background:#34415b;color:white}.online{margin-left:auto;color:#9fe3cf;font-size:12px}.primary{background:#6151ce;color:white;border-color:#6151ce}main{padding-top:30px;padding-bottom:48px}h1,h2,h3,p{margin:0}h1{letter-spacing:-1.3px;font-size:31px}h2{font-size:19px;letter-spacing:-.45px}h3{font-size:15px}p,small,.muted{color:#637087}small{font-size:12px}.cap,th{letter-spacing:1.1px;font-size:11px;text-transform:uppercase;color:#657089;font-weight:700}.tag{display:inline-block;font-size:12px;border-radius:6px;padding:4px 9px;background:#eeeafe;color:#5344b2;font-weight:600}.high{background:#ffebe6;color:#af391f}.mid{background:#fff2d8;color:#8b5503}.ok{background:#daf6ee;color:#106651}.panel,.stat{background:white;border:1px solid #dfe3ec;border-radius:14px;padding:21px;min-width:0}.stats,.split{display:grid;gap:16px;margin-top:20px}.stats{grid-template-columns:repeat(4,1fr)}.stat b{display:block;font-size:29px;letter-spacing:-.9px;margin:3px 0}.split{grid-template-columns:1fr 1.1fr;align-items:start}.card{width:100%;text-align:left;margin-top:10px;padding:14px;font-weight:400}.card.selected{border-color:#7562da;background:#f6f4ff;box-shadow:inset 3px 0 #7562da}.bar{height:7px;border-radius:6px;background:#edf0f5;overflow:hidden}.bar i{display:block;height:100%;background:#7463dc;border-radius:6px}.ev{border-top:1px solid #e6e9f0;margin-top:15px;padding-top:16px;overflow-wrap:anywhere}.quote{font-size:15px;line-height:1.65;margin:9px 0}.stars{color:#ad6700}mark{background:#fff1bf;border-radius:3px}.soft{background:#f4f5fa;border-radius:10px;padding:13px;margin:15px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:12px 8px;border-bottom:1px solid #e1e4ea}.scroll{overflow:auto}footer{margin-top:26px;color:#68758a;font-size:12px}a{color:#5642bd}dialog{max-width:min(530px,94vw);border:0;border-radius:16px;color:inherit;padding:26px}dialog::backdrop{background:#10193288}#msg{color:#a63229}.gap{margin-top:16px}#query{flex:1;min-width:160px}summary{cursor:pointer}button:focus-visible{outline:3px solid #a498ff}
+@media(max-width:880px){header>div{padding:13px 4%;gap:10px}nav{order:3;width:100%;gap:3px}nav button{padding:8px}.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stat,.panel{padding:14px}.online{display:none}.stats{gap:8px}h1{font-size:26px}}
+</style>
+<header><div><div class=brand><svg width=33 height=33 viewBox="0 0 36 36"><circle cx=18 cy=18 r=16 fill="none" stroke="#73839f" stroke-width="2"/><path fill="#a99aff" d="M29 6L21 21 6 30 15 15Z"/><circle cx=18 cy=18 r=3 fill="#192339"/></svg>Needle</div><nav id=nav></nav><span class=online>● &nbsp; Local processing</span></div></header>
+<main><div id=top></div><div id=view></div><footer>Needle 1.0 &nbsp; / &nbsp; Historical review screening · Verify findings manually. Scores do not measure product failure or injury risk. Data stays in this tab until you reload or replace it.</footer></main>
+<dialog id=modal><div class=row><h2>Load reviews</h2><button onclick="modal.close()">Close</button></div><p class=gap>Choose UTF-8 CSV, JSON array or JSONL. Include <b>text</b> or <b>review</b>. Optional columns are id, product, title, rating (1–5), date and label (0 or 1). Keep one review per row.</p><p class=gap>Use a filtered file up to 50 MB and 50,000 records. Exact normalised text duplicates are counted once per product. Import replaces this session, including decisions.</p><input class=gap id=file type=file accept=".csv,.json,.jsonl,.ndjson"><p id=msg role=status></p><div class="line gap"><button onclick="sample()">Example CSV</button><button onclick="resetDemo()">Restore demo</button></div></dialog>
+<script>
+'use strict';
+const model=__MODEL__;
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';'),words=s=>s.toLowerCase().match(/[a-z0-9]+/g)||[],fmt=n=>n.toLocaleString('en-US');
+const demo=[
+['Rollator A',5,'Light and easy to steer. The brakes stopped working on a slope and I nearly fell.'],
+['Rollator A',4,'Good frame, but it rolled away with both handles locked.'],
+['Rollator B',2,'The hand brake failed to hold when I sat down.'],
+['Walker C',4,'Easy to carry. The frame collapsed while I was leaning on it.'],
+['Walker C',1,'It folded unexpectedly when I put weight on the handle.'],
+['Walker D',3,'The latch came undone during a walk.'],
+['Wheelchair E',2,'The left wheel fell off during a short trip.'],
+['Wheelchair E',4,'Comfortable seat, although the front caster came loose after a week.'],
+['Wheelchair F',3,'It tipped backwards on a small incline.'],
+['Walker D',2,'One handle snapped as I was getting up.'],
+['Walker C',1,'Very uncomfortable grips.'],
+['Rollator A',3,'Hard to assemble and the instructions were confusing.'],
+['Wheelchair E',2,'The seat is too narrow for me.'],
+['Rollator B',1,'Package arrived late and the box was damaged.'],
+['Walker D',5,'The brakes work perfectly and I feel steady.'],
+['Wheelchair F',5,'Our favourite for short trips.'],
+['Rollator B',5,'Very smooth wheels on the pavement.'],
+['Walker D',4,'No problems folding it into the car.'],
+['Walker C',5,'Lightweight and very comfortable.'],
+['Wheelchair F',5,'The chair fits through our doorway.'],
+['Rollator A',4,'The basket could be larger.'],
+['Walker C',5,'Quick delivery and easy setup.'],
+['Wheelchair E',4,'Nice colour and easy to push.'],
+['Rollator B',5,'Handles adjust to the right height.']
+].map(([product,rating,text],i)=>({product,rating,text,id:'D'+(101+i)}));
+const rules=[
+['Loss of braking support',/brak\w*.{0,45}(?:fail|stopped|slip|broke|wouldn.t|won.t|didn.t|do not|don.t|not hold|not work|loose)|rolled away|wouldn.t stop|no brakes/i,3],
+['Unexpected folding',/collaps\w*|folded (?:unexpectedly|on|under|by)|(?:lock|latch|hinge)\w*.{0,28}(?:failed|came undone|gave way|broke|released)/i,3],
+['Loose or detached wheel',/(?:wheel|caster|tyre|tire)s?\b.{0,32}(?:detached|broke|came (?:off|loose)|fell off|separated|snapped|wobbl)/i,3],
+['Instability or tipping',/tipp?ed (?:back|over|side)|tips? over|unstable|wobbly|lost (?:my |his |her )?balance/i,3],
+['Structural damage',/snapped|cracked|gave way|broke|broken|split in half/i,2],
+['Comfort or fit',/uncomfortable|too (?:wide|narrow|tight|small|short|high|low)|painful/i,1],
+['Assembly difficulty',/(?:hard|difficult|impossible) to assemble|missing parts|confusing instructions/i,1],
+['Delivery or packaging',/arrived late|box was damaged|late delivery|damaged packaging/i,1]];
+const incident=/\b(?:fell(?! off)|falling|injur\w*|fractur\w*|hospital\w*|nearly fell|hurt|dangerous|unsafe)\b/i;
+function predict(s){
+ let w=words(s),tf=new Map(),sum=0,n=0;
+ function add(k){if(Object.hasOwn(model.w,k))tf.set(k,(tf.get(k)||0)+1)}
+ w.forEach((t,i)=>{add(t);if(i)add(w[i-1]+' '+t)});
+ for(let [k,c] of tf){let [idf,b]=model.w[k],v=idf*c;sum+=b*v;n+=v*v}
+ return n?1/(1+Math.exp(-model.b-sum/Math.sqrt(n))):null
+}
+let data=[],groups=[],name='',skipped=0,page=0,chosen=0,filter='All',prod='',query='',limit=10,statuses=new Map(),isDemo=true;
+function load(rows,title,demoMode=false){
+ if(!Array.isArray(rows)||rows.length>50000)throw Error('Expected an array of up to 50,000 reviews.');
+ let seen=new Set(),out=[];
+ rows.forEach((raw,i)=>{
+ let a=Object.fromEntries(Object.entries(raw||{}).map(([k,v])=>[k.trim().toLowerCase(),v]));
+ let text=a.text??a.review??a.reviewtext??a.review_text;
+ if(typeof text!='string'||!text.trim())return;
+ let product=String(a.product||a.parent_asin||a.asin||'Unspecified'),key=JSON.stringify([product,text.trim().toLowerCase().replace(/\s+/g,' ')]);
+ if(seen.has(key))return;seen.add(key);
+ let rating=Number(a.rating??a.stars),s=(a.title||'')+' '+text,score=predict(s),hits=rules.filter(r=>r[1].test(s));
+ if(incident.test(s)&&!hits.some(r=>r[2]>=2))hits.push(['Possible incident',incident,3]);
+ if(!hits.length&&score>=.5)hits.push(['Other classifier flags',null,2]);
+ out.push({product,text:text.trim(),rating:[1,2,3,4,5].includes(rating)?rating:0,title:a.title||'',date:a.date||'',id:String(a.id??a.review_id??i+1),row:i+1,score,hits,s,label:['0','1'].includes(String(a.label))?Number(a.label):null,vec:a.embedding,extract:a.extraction});
+ });
+ if(!out.length)throw Error('No valid reviews. Check the text or review column.');
+ data=out;skipped=rows.length-out.length;name=title;isDemo=demoMode;statuses.clear();prod=query='';filter='All';go(0);$('modal').close()
+}
+function resetDemo(){load(demo,'Mobility collection',true)}
+function regroup(){
+ let m=new Map();
+ for(let r of data)if(!prod||r.product===prod)for(let [k,re,t] of r.hits){
+ let key=re?k:k+' · row '+r.row;
+ if(!m.has(key))m.set(key,{key,k,re,t,rows:[]});m.get(key).rows.push(r)}
+ groups=[...m.values()];
+ for(let g of groups){g.rows.sort((a,b)=>b.score-a.score);g.priority=g.t===3||g.rows.some(r=>incident.test(r.s))?'High':g.t===2?'Medium':'Low';g.state=statuses.get(JSON.stringify([prod,g.key]))||'Open'}
+ groups.sort((a,b)=>['High','Medium','Low'].indexOf(a.priority)-['High','Medium','Low'].indexOf(b.priority)||b.rows.length-a.rows.length||b.rows[0].score-a.rows[0].score)
+}
+const tag=g=>'<span class="tag '+(g.priority==='High'?'high':g.priority==='Medium'?'mid':'')+'">'+g.priority+'</span>';
+const stat=(a,b,c)=>'<div class=stat><div class=cap>'+a+'</div><b>'+b+'</b><small>'+c+'</small></div>';
+const head=(s)=>'<h2>'+s+'</h2>';
+function go(i){page=i;chosen=0;limit=10;draw()}
+function draw(){
+ regroup();
+ $('nav').innerHTML=['Investigate','Overview','Explore','Research'].map((x,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+x+'</button>').join('');
+ $('top').innerHTML='<div class=row><div><div class=cap>'+(isDemo?'Fictional demo':'Local import')+' &nbsp; / &nbsp; '+esc(name)+'</div><h1>'+['Investigation queue','Corpus overview','Review explorer','Model evaluation'][page]+'</h1></div><div class=line><button onclick="exportData()">Export findings ↓</button><button class=primary onclick="modal.showModal()">＋ Load reviews</button></div></div>';
+ let nr=data.filter(r=>r.hits.length).length,hi=groups.filter(g=>g.priority==='High').length;
+ $('view').innerHTML=page===0?'<div class=stats>'+stat('Reviews',fmt(data.length),'All retained records')+stat('Flagged reviews',fmt(nr),'Distinct reports · all products')+stat('High priority',hi,'Groups in current scope')+stat('Single reports',groups.filter(g=>g.rows.length===1).length,'Kept for investigation')+'</div><div class=split><section class=panel id=queue></section><section class=panel id=detail></section></div>':page===1?overview():page===2?explorer():research();
+ if(!page)queue();if(page===2)search()
+}
+function queue(){
+ let list=groups.filter(g=>['All',g.priority,g.state,g.rows.length===1?'Single':''].includes(filter));
+ $('queue').innerHTML='<div class=row>'+head('Signals · '+list.length)+'<select aria-label="Priority or status" onchange="filter=this.value;chosen=0;limit=10;queue()">'+['All','High','Medium','Low','Single','Open','Investigate','Dismissed'].map(x=>'<option '+(x===filter?'selected':'')+'>'+x+'</option>').join('')+'</select></div><select style="width:100%;margin-top:10px" aria-label="Product" onchange="prod=this.value;go(0)"><option value="">All products</option>'+[...new Set(data.map(r=>r.product))].sort().map(p=>'<option '+(p===prod?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select>';
+ let g=list[chosen]||list[0];
+ $('queue').innerHTML+=list.slice(0,limit).map((a,i)=>'<button class="card '+(a===g?'selected':'')+'" onclick="chosen='+i+';queue();if(innerWidth<881)detail.scrollIntoView()"><div class=row><h3>'+esc(a.k)+'</h3>'+tag(a)+'</div><div class="row muted"><span>'+a.rows.length+' report'+(a.rows.length>1?'s':'')+' · '+new Set(a.rows.map(r=>r.product)).size+' product(s)</span><small>'+a.state+'</small></div></button>').join('')+(list.length>limit?'<button class=gap onclick="limit+=20;queue()">Show more</button>':'');
+ if(!g){$('detail').innerHTML='No signals here. Try another filter or browse all reviews in Explore.';return}
+ let n=prod?data.filter(r=>r.product===prod).length:data.length;
+ $('detail').innerHTML='<div class=row><span class=cap>Signal evidence</span>'+tag(g)+'</div><h2 class=gap>'+esc(g.k)+'</h2><p>'+g.rows.length+' of '+fmt(n)+' reviews · '+(100*g.rows.length/n).toFixed(2)+'% of this scope</p><div class=soft>'+(g.re?'Matched a phrase rule. Highlighted words need context, including possible negation.':'Classifier score ≥ 50%. No matching issue rule. Review individually.')+' '+(g.rows.length===1?'Single report, no corroboration.':'Similar wording does not establish a shared cause.')+'</div><div class=row><b>Analyst decision</b><select id=decision>'+['Open','Investigate','Dismissed'].map(x=>'<option '+(x===g.state?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div id=quotes></div>';
+ $('decision').onchange=e=>{statuses.set(JSON.stringify([prod,g.key]),e.target.value);chosen=list.indexOf(g);draw()};
+ let count=0;function show(){let el=$('quotes');el.querySelector('button.more')?.remove();el.insertAdjacentHTML('beforeend',g.rows.slice(count,count+8).map(r=>evidence(r,g.re)).join(''));count+=8;if(count<g.rows.length){el.insertAdjacentHTML('beforeend','<button class="more gap">More evidence</button>');el.lastChild.onclick=show}}show()
+}
+function evidence(r,re){
+ let t=(r.title?r.title+' — ':'')+r.text,m=re&&t.match(re);
+ let q=m?esc(t.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(t.slice(m.index+m[0].length)):esc(t);
+ return '<div class=ev><div class=row><b>'+esc(r.product)+'</b><span class=stars>'+(r.rating?'★ '+r.rating+'/5':'Unrated')+'</span></div><p class=quote>'+q+'</p><small>#'+esc(r.id)+' · Row '+r.row+' · '+esc(r.date)+' &nbsp; Model score '+(r.score===null?'N/A':Math.round(r.score*100)+'%')+'</small>'+(r.extract?'<div class=soft>Unverified extraction · '+esc(JSON.stringify(r.extract))+'</div>':'')+'</div>'
+}
+function bars(arr){return arr.map(([k,n])=>'<div class="row gap"><span>'+esc(k)+'</span><b>'+fmt(n)+'</b></div><div class=bar><i style="width:'+100*n/data.length+'%"></i></div>').join('')}
+function overview(){
+ let counts=new Map();data.forEach(r=>counts.set(r.product,(counts.get(r.product)||0)+1));
+ return '<div class=stats>'+stat('Products',counts.size,'Distinct names or IDs')+stat('Skipped',skipped,'Blank or duplicate text')+stat('No rating',data.filter(r=>!r.rating).length,'Missing or invalid')+stat('High-star flags',data.filter(r=>r.rating>=4&&r.hits.length).length,'Flagged at 4–5 stars')+'</div><div class=split><div class=panel>'+head('Star ratings')+bars([5,4,3,2,1].map(i=>[i+' ★',data.filter(r=>r.rating===i).length]))+'</div><div class=panel>'+head('Most reviewed products')+bars([...counts].sort((a,b)=>b[1]-a[1]).slice(0,10))+'</div></div>'
+}
+function explorer(){return '<section class="panel gap"><form class=line onsubmit="event.preventDefault();limit=10;search()"><input id=query placeholder="Search all reviews, e.g. wheel came loose" value="'+esc(query)+'"><button class=primary>Search</button></form><p class=gap>Search matches words and related issue rules. With embedded data, select Similar to compare sentence vectors.</p><div id=matches></div></section>'}
+function search(seed=null){
+ query=$('query').value.trim();let w=[...new Set(words(query))],related=rules.filter(r=>r[1].test(query));
+ let a=data.map((r,i)=>{let v=0;if(seed){if(seed!==r&&Array.isArray(r.vec)&&r.vec.length===seed.vec.length)v=seed.vec.reduce((n,x,j)=>n+x*r.vec[j],0)}else if(query){let s=(r.product+' '+r.s).toLowerCase();v=w.filter(x=>s.includes(x)).length+2*r.hits.filter(x=>related.includes(x)).length}else v=1;return {r,v,i}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+ $('matches').innerHTML='<p class=gap>'+(seed?'Similar to row '+seed.row+' · ':'')+a.length+' matches</p>'+a.slice(0,limit).map(({r,v,i})=>evidence(r)+(Array.isArray(r.vec)?'<button onclick="search(data['+i+'])">Similar</button> '+(seed?v.toFixed(3):''):'')).join('')+(a.length>limit?'<button class=gap id=more>Show more</button>':'');if($('more'))$('more').onclick=()=>{limit+=20;search(seed)}
+}
+function research(){
+ let m=model.meta,[all,tr,dv,te]=m.sizes;
+ let labeled=data.filter(r=>r.label!==null&&r.score!==null),cm=[0,0,0,0];labeled.forEach(r=>cm[2*r.label+Number(r.score>=.5)]++);
+ return '<section class="panel gap"><span class=tag>Fixed development results · independent of current file</span><h2 class=gap>How many labelled concerns did each method catch?</h2><p>Development set of '+dv+' reviews, '+m.positives+' concerns. Scores below evaluate classification only.</p><div class=scroll><table><tr><th>Method</th><th>Precision</th><th>Recall</th><th>F1</th><th>Correct negatives</th><th>False alerts</th><th>Missed</th><th>Found</th></tr>'+m.metrics.map((a,i)=>'<tr><td><b>'+['Rating ≤ 2','Nine keywords','TF-IDF + logistic regression'][i]+'</b></td>'+a.map((n,j)=>'<td>'+n+(j<3?'%':'')+'</td>').join('')+'</tr>').join('')+'</table></div><p class=gap>Average precision for the text model is '+m.ap+'%. Scores are uncalibrated. Performance on naturally rare issues remains unknown.</p></section><div class=split><section class=panel>'+head('Study design')+'<p class=gap>1,966 published reviews → '+all+' after filtering. Grouped by ASIN into '+tr+' training, '+dv+' development and '+te+' reserved test reviews. Dates after filtering span '+m.dates.join(' to ')+'.</p><p class=gap>Abrahams et al., <a href="https://doi.org/10.17632/jrs4sfnwyz.2" target=_blank rel=noopener>Mendeley Data V2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived weights and metrics. No raw benchmark text bundled.</p></section><section class=panel>'+head('How the queue works')+'<p class=gap>Issue rules group matching phrases. A score of 50% or more adds unmatched reviews individually. Priority uses rule severity and incident words, then support count and highest model score. One review may match several groups.</p><p class=gap>Imported labelled rows with scores · '+labeled.length+(labeled.length?' / True negatives, false positives, false negatives, true positives = '+cm.join(', '):'')+'</p><p>Import scores are descriptive. Overlap with training data is not checked here.</p></section></div>'
+}
+function csv(s){
+ let rows=[],r=[],v='',q=false;
+ for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){i++;v+='"'}else q=!q}
+ else if(!q&&c===','){r.push(v);v=''}else if(!q&&c==='\n'){r.push(v.trimEnd());rows.push(r);v='';r=[]}else v+=c}
+ if(q)throw Error('Unclosed quote in CSV');if(r.length||v)rows.push([...r,v]);let h=rows.shift();return rows.map(row=>Object.fromEntries(h.map((k,i)=>[k,row[i]])))
+}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;$('msg').textContent='Processing locally…';
+ try{if(f.size>50*1024*1024)throw Error('File exceeds 50 MB');let s=(await f.text()).replace(/^\uFEFF/,'');load(/\.csv$/i.test(f.name)?csv(s):/\.json$/i.test(f.name)?JSON.parse(s):s.trim().split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)),f.name);$('msg').textContent=''}catch(err){$('msg').textContent=err.message}finally{e.target.value=''}
+}
+function save(title,rows){
+ let s=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',s],{type:'text/csv'}));a.download=title+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function sample(){save('sample',[Object.keys(demo[0]),...demo.map(r=>Object.values(r))])}
+function exportData(){
+ let prior=prod;prod='';regroup();let rows=[['source','scope','issue','priority','status','review_id','row','product','rating','score','title','text']];
+ function append(){groups.forEach(g=>g.rows.forEach(r=>rows.push([name,prod||'All',g.k,g.priority,g.state,r.id,r.row,r.product,r.rating||'',r.score,r.title,r.text])))}
+ append();for(let p of new Set([...statuses.keys()].map(k=>JSON.parse(k)[0]).filter(Boolean))){prod=p;regroup();groups=groups.filter(g=>statuses.has(JSON.stringify([p,g.key])));append()}
+ prod=prior;regroup();save('needle-findings',rows)
+}
+resetDemo()
+</script></html>
