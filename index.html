@@ -8,7 +8,7 @@
 </style>
 <header><div class=row><div class=flex><span class=logo><i>✳</i> Needle</span><small>Customer voice &nbsp; / &nbsp; Decision desk</small></div><div class=flex><button onclick="help.showModal()">How it works</button><button onclick="location.reload()">Lock</button></div></div></header>
 <main><div id=fail role=alert></div>
-<form id=login class=box><span class=cap>Local workspace · PostgreSQL</span><h1 class=pad>Open your review desk</h1><p class=pad>Enter the API key printed by the launcher or stored in your local .env file. Refresh to clear it from this tab.</p><input required id=secret type=password autocomplete=off placeholder="Needle API key" aria-label="API key"><button class=new>Connect to Needle →</button></form>
+<form id=login class=box><span class=cap>Local workspace · PostgreSQL</span><h1 class=pad>Open your review desk</h1><p class=pad>Enter the API key printed by the launcher or stored in your local .needle folder. Refresh to clear it from this tab.</p><input required id=secret type=password autocomplete=off placeholder="Needle API key" aria-label="API key"><button class=new>Connect to Needle →</button></form>
 <div id=desk hidden>
 <div class="row scopebar"><div class=flex><button id=quality onclick="change()">Product quality</button><button id=category onclick="change('Dresses')">Category manager</button></div><div class=flex><select id=cat aria-label="Category" onchange="change(this.value)"></select><select aria-label="Clothing ID" id=prod onchange="change(C,this.value)"></select><button onclick="change('Dresses',1095,4)">Example · #1095</button></div></div>
 <h1 id=title></h1><p class=sub id=subtitle></p>
