@@ -2,14 +2,14 @@
 
 import os, secrets, socket, subprocess, threading, time, webbrowser
 from pathlib import Path
-from importlib.util import find_spec
+from database_tools import install
 import uvicorn
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 STATE = ROOT / ".needle"
 DATA = STATE / "postgres"
-BIN = Path(find_spec("pgserver").origin).parent / "pginstall" / "bin"
+BIN = None
 PORT = 55439
 URL = "http://127.0.0.1:8787/"
 
@@ -42,7 +42,9 @@ def open_browser():
 
 
 def main():
+    global BIN
     STATE.mkdir(mode=0o700, exist_ok=True)
+    BIN = install(STATE)
     if (DATA / "PG_VERSION").exists() and not (STATE / "database.key").exists():
         raise SystemExit(
             "Missing .needle/database.key. Restore it from your local backup."
