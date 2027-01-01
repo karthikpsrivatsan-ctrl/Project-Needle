@@ -29,7 +29,7 @@ def pg(tool, *args, check=True):
     return subprocess.run([str(exe), "-D", str(DATA), *args], check=check).returncode
 
 
-def open_browser():
+def open_browser(token):
     for _ in range(80):
         try:
             with socket.create_connection(("127.0.0.1", 8787), timeout=0.25):
@@ -37,7 +37,7 @@ def open_browser():
         except OSError:
             time.sleep(0.15)
         else:
-            webbrowser.open(URL)
+            webbrowser.open(URL + "#launch=" + token)
             break
 
 
@@ -90,7 +90,10 @@ def main():
             flush=True,
         )
         if not os.getenv("NEEDLE_NO_BROWSER"):
-            threading.Thread(target=open_browser, daemon=True).start()
+            os.environ["NEEDLE_LAUNCH"] = secrets.token_urlsafe(32)
+            threading.Thread(
+                target=open_browser, args=(os.environ["NEEDLE_LAUNCH"],), daemon=True
+            ).start()
         uvicorn.run("api:app", host="127.0.0.1", port=8787, access_log=False)
     finally:
         pg("pg_ctl", "-m", "fast", "-w", "stop", check=False)

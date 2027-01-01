@@ -1,6 +1,9 @@
 from reasoning import interpret
-import os, secrets
-from fastapi import FastAPI, Depends, HTTPException, Query
+import os, secrets, time
+from fastapi.staticfiles import StaticFiles
+from psycopg import sql
+from imports import Batch, load_batch, parse_csv, Preview
+from fastapi import Header, FastAPI, Depends, HTTPException, Query
 from fastapi.security import APIKeyHeader
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -14,14 +17,22 @@ if len(key) < 32 or not key.isascii():
 header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-def db(token: str | None = Depends(header)):
+def db(x_workspace: str = Header("public"), token: str | None = Depends(header)):
     if not token or not secrets.compare_digest(key.encode(), token.encode()):
         raise HTTPException(401, "Invalid or missing API key")
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+        if not conn.execute(
+            "SELECT 1 FROM public.workspaces WHERE id=%s", (x_workspace,)
+        ).fetchone():
+            raise HTTPException(404, "Unknown dataset")
+        conn.execute(
+            sql.SQL("SET LOCAL search_path TO {}").format(sql.Identifier(x_workspace))
+        )
         yield conn
 
 
-app = FastAPI(title="Needle Voice", version="3.0")
+app = FastAPI(title="Needle Voice", version="4.0")
+app.mount("/assets", StaticFiles(directory="assets"), name="assets")
 
 
 @app.middleware("http")
@@ -51,7 +62,18 @@ def catalog(c=Depends(db)):
             "select category,clothing_id,count(*) n from reviews group by 1,2 order by 1,3 desc,2"
         ).fetchall(),
         taxonomy=c.execute("select * from taxonomy order by id").fetchall(),
-        source=c.execute("select * from datasets").fetchone(),
+        source=c.execute(
+            "select * from datasets order by imported_at desc limit 1"
+        ).fetchone(),
+        batches=c.execute(
+            "select id,source_url,imported_at from datasets order by imported_at desc"
+        ).fetchall(),
+        spaces=c.execute(
+            "select * from public.workspaces order by created_at"
+        ).fetchall(),
+        coverage=c.execute(
+            "select count(distinct review_id) n from evidence"
+        ).fetchone()["n"],
     )
 
 
@@ -172,7 +194,12 @@ def signal(
         order by r.review_id limit 8 offset %s""",
         [related] + p + [tag, offset],
     ).fetchall()
-    return dict(edges=edges, breakdown=breakdown, records=records)
+    phrases = c.execute(
+        f"""select lower(e.quote) phrase, count(*) n from evidence e join reviews r using(review_id)
+        where {sw if not product else "r.category=%s and r.clothing_id=%s"} and e.tag=%s group by 1 order by 2 desc,1 limit 8""",
+        (sp if not product else [category, product]) + [tag],
+    ).fetchall()
+    return dict(edges=edges, breakdown=breakdown, records=records, phrases=phrases)
 
 
 @app.get("/api/graph/review/{rid}")
@@ -208,3 +235,35 @@ def decision(d: Decision, c=Depends(db)):
         "insert into decisions(category,clothing_id,tag,state,note) values (%s,%s,%s,%s,%s) returning *",
         (d.category, d.product, d.tag, d.state, d.note.strip()),
     ).fetchone()
+
+
+@app.post("/api/preview")
+def preview(data: Preview, c=Depends(db)):
+    fields, rows = parse_csv(data.text)
+    return dict(fields=fields, count=len(rows), sample=rows[0])
+
+
+@app.post("/api/import")
+def ingest(data: Batch, c=Depends(db)):
+    return load_batch(c, data)
+
+
+launch_token = os.environ.pop("NEEDLE_LAUNCH", "")
+expires = time.monotonic() + 60
+
+
+class Launch(BaseModel):
+    token: str
+
+
+@app.post("/api/launch")
+async def launch(request: Launch):
+    global launch_token
+    if (
+        not launch_token
+        or time.monotonic() > expires
+        or not secrets.compare_digest(launch_token.encode(), request.token.encode())
+    ):
+        raise HTTPException(401, "Launch link expired. Paste your key to continue.")
+    launch_token = ""
+    return {"key": key}

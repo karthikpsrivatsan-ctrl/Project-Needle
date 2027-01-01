@@ -34,6 +34,7 @@ def seed():
     digest = hashlib.sha256(archive).hexdigest()
     with psycopg.connect(os.environ["DATABASE_URL"]) as db:
         db.execute("select pg_advisory_xact_lock(489030)")
+        db.execute(Path("registry.sql").read_text())
         db.execute(Path("schema.sql").read_text())
         if db.execute(
             "select 1 from datasets where archive_sha256=%s", (digest,)
