@@ -1,101 +1,13 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Needle | Quality desk</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#1b302e;font:14px/1.55 'Segoe UI',Arial,sans-serif}header{background:#123c37;color:white}main,header>div{max-width:1450px;margin:auto;padding:22px 4%}.row,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}.logo{font:bold 24px Georgia;letter-spacing:-.5px}.logo i{color:#c0ed96;font-size:29px}header small{color:#c0d6d1}button,input,select{font:inherit;color:inherit;border-radius:8px;background:white;border:1px solid #d3dcd6;padding:9px 13px;max-width:100%}button,select,summary{cursor:pointer}button{font-weight:600}button:hover,select:hover{background:#ecf6ed;color:#123c37}header button{background:transparent;border-color:#53736f}button.on{background:#d2f3ac;color:#123c37;border-color:#d2f3ac}h1,h2,h3,p{margin:0}h1,h2{font:normal 36px/1.22 Georgia;letter-spacing:-.8px}h2{font-size:24px}h3{font-size:15px}p,small{color:#526861}small{font-size:12px}.cap,th{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;font-weight:bold;color:#567269}.pad{margin-top:16px}.grid,.stats,.pair{display:grid;gap:15px;margin:18px 0;align-items:start;grid-template-columns:1.15fr 1fr}.pair{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr);align-items:stretch}.box,.stats>div{min-width:0;background:white;border:1px solid #dfe5df;border-radius:14px;padding:20px}.stats b{font:32px Georgia;display:block;margin:6px 0}.box{overflow-wrap:anywhere}.pill{display:inline-block;background:#dff3eb;color:#17614e;border-radius:6px;font-size:12px;padding:3px 8px;font-weight:600}.Check{background:#ffe7df;color:#a03920}.Request{background:#ece7fb;color:#58409f}.Emotion{background:#fff0cd;color:#855815}.Intent{background:#deebfa;color:#245487}.panel{padding:16px;background:#eff5ef;border-radius:10px;margin-top:14px}.panel p{color:#24423e}.opt{width:100%;text-align:left;margin-top:9px;padding:12px}.selected{border-color:#166655;background:#f0f9f4;box-shadow:inset 3px 0 #166655}.bar{height:6px;background:#eef0ed;border-radius:8px;margin:8px 0}.bar i{background:#318575;display:block;height:100%;border-radius:8px}.entry{border-top:1px solid #e1e7e1;padding:14px 0;margin-top:12px}.entry p{margin:8px 0;color:#233b36}.entry button{padding:4px 8px;font-size:12px}mark{background:#ffe299;border-radius:3px}a{color:#146b5f}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px 6px;border-bottom:1px solid #e1e7e1}td button{border:0;padding:4px;color:#17614e}dialog{border:0;border-radius:16px;padding:24px;color:inherit;max-width:min(710px,95vw)}dialog::backdrop{background:#0a292588}summary{font-weight:bold}#proof{max-height:760px;overflow:auto}#proof .entry:first-child{margin-top:4px}#list{max-height:700px;overflow:auto;padding-right:5px}#tools button{font-size:13px;padding:6px 10px}#tools .on{background:#164d44;color:white}footer{padding:18px 0;color:#557168}label{display:grid;gap:3px}#scope{margin:10px 0 20px}.sub{max-width:670px;margin-top:6px}#scope select{max-width:200px}.wide{width:100%}
-@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.grid,.pair{grid-template-columns:1fr}.box,.stats>div{padding:14px}h1{font-size:28px}#list{max-height:390px}header button{font-size:12px;padding:8px}.stats{gap:8px}.stats b{font-size:25px}}
-</style>
-<style>
-[hidden]{display:none!important}.grid{grid-template-columns:minmax(260px, .85fr) 1.65fr}.path{color:#51665e;font-size:13px}.path b{color:#145748}.tagbtn{font-size:12px;padding:5px 9px}pre{overflow-wrap:anywhere;white-space:pre-wrap;background:#edf3ee;padding:15px;border-radius:10px}#fail{color:#a73918;font-weight:600}#login{max-width:510px;margin:8vh auto;padding:32px}#login input{width:100%;margin:18px 0}h1{font-size:32px}#detail h3{margin-top:16px}#graph{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#graph button{font-weight:500}.statnote{font-size:13px;margin-top:10px}.stats{grid-template-columns:repeat(3,1fr);gap:10px}.stats>div{padding:12px}.stats b{font-size:24px}textarea{font:inherit;padding:10px;width:100%;border-radius:9px;border:1px solid #cad8cf;margin:10px 0}#list{max-height:630px}#list button small{display:block}#right{min-width:0}.new{background:#164d44;color:white}.entry{margin-top:5px}#proof{max-height:none}.history{max-height:230px;overflow:auto}.scopebar{margin:10px 0 18px}.hint{color:#915125}.sub{max-width:850px}footer{font-size:12px}@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}#list{max-height:320px}}
-</style>
-<header><div class=row><div class=flex><span class=logo><i>✳</i> Needle</span><small>Customer voice &nbsp; / &nbsp; Decision desk</small></div><div class=flex><button onclick="help.showModal()">How it works</button><button onclick="location.reload()">Lock</button></div></div></header>
-<main><div id=fail role=alert></div>
-<form id=login class=box><span class=cap>Local workspace · PostgreSQL</span><h1 class=pad>Open your review desk</h1><p class=pad>Enter the API key printed by the launcher or stored in your local .needle folder. Refresh to clear it from this tab.</p><input required id=secret type=password autocomplete=off placeholder="Needle API key" aria-label="API key"><button class=new>Connect to Needle →</button></form>
-<div id=desk hidden>
-<div class="row scopebar"><div class=flex><button id=quality onclick="change()">Product quality</button><button id=category onclick="change('Dresses')">Category manager</button></div><div class=flex><select id=cat aria-label="Category" onchange="change(this.value)"></select><select aria-label="Clothing ID" id=prod onchange="change(C,this.value)"></select><button onclick="change('Dresses',1095,4)">Example · #1095</button></div></div>
-<h1 id=title></h1><p class=sub id=subtitle></p>
-<div class=grid>
-<div class=box><h2>Decision queue</h2><div id=tools class="flex pad"></div><p id=hint class=statnote></p><div id=list></div><button class="wide pad" onclick="download()">Export scope CSV ↓</button></div>
-<div id=right>
-<section class=box id=detail></section>
-<section class="box pad"><div class=cap>PostgreSQL · knowledge graph</div><h2>What else came up?</h2><p class=pad id=route></p><div id=graph></div><small>Each count is a shared review. Select a connection to see both phrases. Co-occurrence alone cannot establish a cause.</small></section>
-</div></div>
-<div class=pair><section class=box><div class=row><h2>Evidence</h2><select aria-label="Recommendation" id=rec onchange="filterRows()"><option value="-1">All responses</option><option value="0">Would not recommend</option><option value="1">Recommends</option></select></div><form class="flex pad" onsubmit="event.preventDefault();filterRows()"><input style="flex:1;min-width:120px" id=search placeholder="Search wording or row ID"><button>Find</button></form><div id=proof></div></section>
-<div><section class=box><h2 id=compareTitle></h2><div class=scroll id=bench style="max-height:310px"></div></section>
-<section class="box pad"><h2>Decision history</h2><p class=pad id=caseName></p><form id=decision><textarea id=note required maxlength=1200 placeholder="What did you verify? Who follows up?"></textarea><div class=row><select aria-label="Status" id=state><option>Investigate</option><option>Monitor</option><option>Dismiss</option><option>Resolved</option></select><button class=new>Save decision</button></div></form><div class="history pad" id=hist></div></section></div></div>
-<details class=box><summary>Data audit & taxonomy</summary><div id=audit></div></details>
-<footer>Anonymous apparel retailer · Historical review sample · Phrase matches are unvalidated. No verified sales, returns or defect records.</footer></div></main>
-<dialog id=help><div class=row><h2>From text to a decision</h2><button onclick="help.close()">Close</button></div><h3 class=pad>1 · Scope</h3><p>Quality looks across the portfolio. A category is compared with all other categories for context. Each clothing ID is compared with the rest of its own class. IDs may cover several variants.</p><h3 class=pad>2 · Evidence</h3><p>Rules match explicit phrases in the body with a short negation check. One review can contain several cues. Each counts once per cue. Read both positive and negative examples. Silence is unclassified. A stated return may be intended, conditional or completed.</p><h3 class=pad>3 · Interpretation</h3><p>The page compares recommendation shares among reviews with and without the phrase. Small groups below 30 rows are marked for manual review. For concerns, a recommendation gap of −5 percentage points or worse triggers investigation. If the mention rate also exceeds the benchmark by at least 3 points, the brief prioritises a targeted check. These are triage heuristics. No significance, causality or validated accuracy is implied. Strong differences can reflect garment mix or selection bias.</p><h3 class=pad>4 · Follow up</h3><p>Record a decision with an owner and next check. Follow up with order data or sample inspections. Saving notes never changes the original reviews or the model.</p></dialog>
-<dialog id=raw><div class=row><h2>Source & relationships</h2><button onclick="raw.close()">Close</button></div><pre id=payload></pre></dialog>
-<script>
-const $=x=>document.getElementById(x),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=x=>x.toLocaleString('en-US'),pct=(x,y)=>y?(100*x/y).toFixed(1)+'%':'—',params=o=>new URLSearchParams(o).toString();
-let key='',catalog,T,C='',P=0,I=5,K='Check',a,b,G,summary,related=null,offset=0,seq=0;
-async function api(path,body){
- const r=await fetch('/api/'+path,{headers:{'X-API-Key':key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
- if(!r.ok)throw Error(r.status===401?'Check your API key.':('Request failed ('+r.status+'). Check the selection and backend.'));
- $('fail').textContent='';return r.json()
-}
-window.onunhandledrejection=ev=>{$('fail').textContent=ev.reason.message;window.scrollTo(0,0)};
-$('login').onsubmit=async ev=>{
- ev.preventDefault();key=$('secret').value.trim();catalog=await api('catalog');$('secret').value='';
- T=Object.fromEntries(catalog.taxonomy.map(t=>[t.id,t]));
- $('cat').innerHTML='<option value="">All categories</option>'+[...new Set(catalog.products.map(p=>p.category))].sort().map(c=>'<option>'+esc(c)+'</option>').join('');
- $('audit').innerHTML='<p class=pad>'+catalog.audit.map(x=>esc(x.outcome)+' '+n(x.records)).join(' · ')+'</p><a href="'+esc(catalog.source.source_url)+'" rel=noopener target=_blank>Kaggle · nicapotato · CC0</a> · '+esc(catalog.source.taxonomy_version)+'<p>Exact duplicate criterion is the same clothing ID and review body. Raw rows remain available via the API.</p>'+catalog.taxonomy.filter(t=>t.parent!==null).map(t=>'<details class=pad><summary>'+esc(T[t.parent].label+' / '+t.label)+'</summary><pre>'+esc(t.pattern)+'</pre></details>').join('');
- $('login').hidden=true;$('desk').hidden=false;await change()
-}
-function scope(){return {category:C,product:P}}
-const val=(x,i)=>x[i]||{n:0,yes:0}, rate=(x,y)=>100*x/y;
-function diff(x,y){return (x>y?'+':'')+(x-y).toFixed(1)+' pp'}
-async function change(cat='',id=0,chosen=null){
- const stamp=++seq;const s=await api('summary?'+params({category:cat,product:id}));if(stamp!==seq)return;
- C=cat;P=+id;summary=s;K=chosen===null?'Check':T[chosen].kind;
- const map=x=>Object.fromEntries(x.map(r=>[r.tag,r]));a=map(s.active);b=map(s.peers);
- $('cat').value=C;$('prod').hidden=!C;$('prod').innerHTML='<option value="0">All clothing IDs</option>'+catalog.products.filter(p=>p.category===C).map(p=>'<option value="'+p.clothing_id+'">#'+p.clothing_id+' · '+n(p.n)+'</option>').join('');$('prod').value=P;
- $('quality').className=C?'':'on';$('category').className=C?'on':'';
- $('title').textContent=C?C+(P?' / #'+P:'')+' · Category brief':'Portfolio quality brief';
- $('subtitle').textContent=n(a[-1].n)+' reviews · '+pct(a[-1].yes,a[-1].n)+' recommend · '+(P?'Benchmark excludes this ID.':C?'Select an ID for a within-category comparison.':'Inspect frequent concerns and check rare failures separately.');
- $('tools').innerHTML=Object.entries({Check:'Improve',Keep:'Protect',Request:'Ideas',Emotion:'Feelings',Intent:'Actions'}).map(([k,l])=>'<button data-kind="'+k+'" onclick="K=this.dataset.kind;queue()">'+l+'</button>').join('');
- queue(chosen)
-}
-function queue(chosen=null){
- for(let t of $('tools').children)t.className=t.dataset.kind===K?'on':'';
- let rank=x=>K==='Check'?x.n-x.yes:K==='Keep'?x.yes:x.n;
- G=catalog.taxonomy.filter(t=>t.kind===K).sort((x,y)=>rank(val(a,y.id))-rank(val(a,x.id))||val(a,y.id).n-val(a,x.id).n);
- $('hint').textContent=K==='Check'?'Sorted by the number who mentioned the issue and did not recommend.':K==='Keep'?'Sorted by recommendations alongside each phrase.':'Sorted by number of matching reviews.';
- select(chosen??G[0].id)
-}
-function select(i){
- I=i;offset=0;related=null;$('rec').value=-1;$('search').value='';$('note').value='';
- $('list').innerHTML=G.map(t=>{let x=val(a,t.id);return '<button class="opt '+(I===t.id?'selected':'')+'" onclick="select('+t.id+')"><small>'+esc(T[t.parent].label)+'</small>'+esc(t.label)+'<small>'+n(x.n)+' matches · '+(K==='Check'?n(x.n-x.yes)+' would not recommend':pct(x.yes,x.n)+' recommend')+'</small></button>'}).join('');
- let t=T[I],x=val(a,I),y=val(b,I),m=a[-1],z=b[-1],u=m.n-x.n,v=m.yes-x.yes;
- const stat=(h,w,l)=>'<div><span class=cap>'+h+'</span><b>'+w+'</b><small>'+l+'</small></div>';
- const gap=x.n&&u?rate(x.yes,x.n)-rate(v,u):null;
- const peer=z.n?'Compared with '+n(y.n)+' of '+n(z.n)+' reviews for '+(P?'other IDs in '+esc(C):'other categories')+' ('+pct(y.n,z.n)+'), the mention gap is <b>'+diff(rate(x.n,m.n),rate(y.n,z.n))+'</b>.':'';
- let meaning=gap===null?'A comparison needs reviews in both groups.':Math.abs(gap)<.05?'Recommendation shares are nearly equal.':'Reviewers using this wording recommended the item '+Math.abs(gap).toFixed(1)+' percentage points '+(gap<0?'less':'more')+' often than other reviewers in this selection.';
- const brief=summary.briefs[I],action=brief.action,owner=brief.owner;
- $('detail').innerHTML='<span class=cap>'+esc(T[t.parent].label)+' / '+K+'</span><h2>'+esc(t.label)+'</h2><div class=stats>'+stat('Mention rate',pct(x.n,m.n),n(x.n)+' / '+n(m.n))+stat('Recommend · cue',pct(x.yes,x.n),n(x.yes)+' / '+n(x.n))+stat('Without cue',pct(v,u),n(v)+' / '+n(u))+'</div><p>'+peer+' '+meaning+'</p><small class=hint>'+((x.n<30||u<30)?'Small or missing comparison group. Inspect examples individually. ':'')+''+esc(brief.caution)+'</small><div class=panel><span class=cap>'+owner+'</span><h3 style="margin:4px 0">'+esc(brief.headline)+'</h3><p>'+(x.n?esc(action):'No evidence here. Widen the scope before acting.')+'</p>'+(x.n?'<div class=statnote><b>Verify with</b> · '+esc(brief.measure)+'</div>':'')+'</div>';
- $('caseName').textContent=t.label+' · '+(C||'Portfolio')+(P?' #'+P:'');$('decision').hidden=!x.n;historyList();request()
-}
-function historyList(){
- const list=summary.history.filter(h=>h.tag===I);
- $('hist').innerHTML=list.map(h=>'<div class=entry><b>'+esc(h.state)+'</b> · '+new Date(h.saved_at).toLocaleString()+'<p>'+esc(h.note)+'</p></div>').join('')||'<small>No decisions recorded in this scope.</small>'
-}
-$('decision').onsubmit=async ev=>{ev.preventDefault();let prev=summary,tag=I;let r=await api('decisions',{...scope(),tag,state:$('state').value,note:$('note').value});prev.history.unshift(r);if(prev===summary&&tag===I){historyList();$('note').value=''}}
-function filterRows(){offset=0;request()}
-function link(i){related=i;offset=0;$('search').value='';$('rec').value=-1;request();$('proof').scrollIntoView({block:'center'})}
-async function request(){
- const stamp=++seq;$('proof').textContent='Loading evidence…';$('graph').innerHTML='';$('bench').innerHTML='';$('route').innerHTML='';
- let result=await api('signals/'+I+'?'+params({...scope(),...(related===null?{}:{related}),rec:$('rec').value,offset,q:$('search').value.trim()}));if(stamp!==seq)return;
- $('route').textContent=(C||'Portfolio')+(P?' #'+P:'')+' → '+n(val(a,I).n)+' reviews mentioning “'+T[I].label+'” → related cues';
- $('graph').innerHTML=result.edges.map(x=>'<button class="tagbtn '+(related===x.tag?'on':'')+'" onclick="link('+x.tag+')">'+esc(T[x.tag].label)+' · <b>'+x.n+'</b></button>').join('')||'No co-mentions.';
- $('compareTitle').textContent=C?'Compare IDs in '+C:'Compare categories';
- $('bench').innerHTML='<table><tr><th>Scope</th><th>Mentions</th><th>Share</th><th>No¹</th></tr>'+result.breakdown.map((x,j)=>'<tr><td><button data-j="'+j+'">'+(C?'#':'')+esc(x.name)+'</button></td><td>'+x.hits+' / '+x.total+'</td><td>'+pct(x.hits,x.total)+'</td><td>'+x.negative+'</td></tr>').join('')+'</table><small>¹ Did not recommend among matches. Only scopes with matches appear.</small>';
- for(let el of $('bench').querySelectorAll('button'))el.onclick=()=>{let k=result.breakdown[el.dataset.j].name;change(C||k,C?k:0,I);window.scrollTo(0,0)};
- let total=result.records[0]?.total||0;
- $('proof').innerHTML='<div class="row pad"><b>'+total+' results · '+esc(T[I].label)+'</b>'+(related===null?'':'<button onclick="link(null)">× '+esc(T[related].label)+'</button>')+'</div>'+result.records.map(r=>{
- let h=r.body.indexOf(r.quote);return '<div class=entry><div class=row><b>'+esc(r.category)+' #'+r.clothing_id+'</b><small>'+r.stars+' ★ · '+(r.recommended?'Recommends':'Does not recommend')+'</small></div><p>'+esc(r.body.slice(0,h))+'<mark>'+esc(r.quote)+'</mark>'+esc(r.body.slice(h+r.quote.length))+'</p>'+(r.paired?'<p>Linked wording · <mark>'+esc(r.paired)+'</mark></p>':'')+'<div class=flex>'+r.tags.map(j=>'<span class="pill '+T[j].kind+'">'+esc(T[j].label)+'</span>').join('')+'<button onclick="inspectRow('+r.review_id+')">Source '+r.review_id+' ↗</button></div></div>'}).join('')+'<div class=row>'+(offset?'<button onclick="offset-=8;request()">Previous</button>':'')+(total>offset+8?'<button onclick="offset+=8;request()">Next eight</button>':'')+'</div>'
-}
-async function inspectRow(r){let [d,g]=await Promise.all([api('raw/'+r),api('graph/review/'+r)]);$('payload').textContent=g.map(x=>[x.src,x.relation,x.dst].map(k=>k.startsWith('tag:')?T[k.slice(4)].label:k).join(' → ')).join('\n')+'\n\n'+JSON.stringify(d,null,2);$('raw').showModal()}
-function download(){
- let rows=[['Category','ID','Scope N','Family','Cue','Matches','Yes','No','Without cue N','Without cue yes','Peers N','Peer matches'],...catalog.taxonomy.filter(t=>t.parent!==null).map(t=>{let x=val(a,t.id);return [C||'All',P||'All',a[-1].n,T[t.parent].label,t.label,x.n,x.yes,x.n-x.yes,a[-1].n-x.n,a[-1].yes-x.yes,b[-1].n,val(b,t.id).n]})];
- let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));el.download='needle-summary.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),3000)
-}
-</script></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Needle · Review brief</title>
+    <link rel="stylesheet" href="/assets/needle.css" />
+    <script defer src="/assets/needle.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
