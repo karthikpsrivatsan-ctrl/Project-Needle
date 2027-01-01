@@ -13,3 +13,11 @@ The commit sequence reconstructs milestones from saved project versions. Commit 
 | Python 3.13 | Resolved the launcher failure on machines without 3.12. The new setup uses standalone PostgreSQL executables and a dedicated Python environment. |
 | Regression tests | Added repeatable checks for phrase matching and recommendation comparisons, including small samples and missing groups. |
 | Documentation | Added a reproducible dress investigation, setup instructions, API examples and limits on what the evidence supports. |
+
+## React review desk
+
+The following changes were developed after the original nine milestones.
+
+- Mapped CSV preview and transactional imports into isolated datasets, with duplicate checks and an import audit.
+- React review brief with a focused list, traceable evidence, responsive controls and locally bundled fonts.
+- SQL console, phrase comparison and browser tests for decision history, data isolation and refresh.

@@ -18,3 +18,5 @@ Needle*.html
 .DS_Store
 
 node_modules/
+
+private-notes/
